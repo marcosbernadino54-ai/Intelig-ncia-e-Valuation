@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B3 Terminal | Valuation Multi-Model</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b101b;
+            --card-bg: #151c2c;
+            --input-bg: #1e2637;
+            --primary-green: #4ade80;
+            --text-white: #ffffff;
+            --text-gray: #8e9aaf;
+            --accent-blue: #3b82f6;
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; transition: 0.2s; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .terminal-container {
+            width: 100%;
+            max-width: 450px;
+            padding-bottom: 50px;
+        }
+
+        /* HEADER */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            background: var(--primary-green);
+            color: black;
+            padding: 5px;
+            border-radius: 6px;
+            font-weight: 800;
+        }
+
+        .brand h2 { font-size: 1.4rem; margin: 0; letter-spacing: -1px; }
+        .brand span { color: var(--primary-green); }
+
+        /* PARAMETROS SECTION */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background: var(--primary-green);
+            border-radius: 10px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        
+        label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            padding-left: 5px;
+        }
+
+        input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 14px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        input:focus { outline: 2px solid var(--primary-green); border-color: transparent; }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .btn-execute {
+            width: 100%;
+            background: var(--primary-green);
+            color: #0b101b;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-execute:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+        /* RESULTS AREA */
+        #results { display: none; margin-top: 30px; border-top: 1px solid #1e2637; padding-top: 30px; }
+
+        .relatorio-header { margin-bottom: 25px; }
+        .relatorio-header h1 { font-size: 2.5rem; margin: 0; }
+        .relatorio-header p { color: var(--text-gray); font-size: 0.8rem; margin: 0; font-weight: 600; }
+
+        .model-card { margin-bottom: 25px; }
+        .model-name { font-size: 0.7rem; font-weight: 700; color: var(--text-gray); display: flex; align-items: center; gap: 6px; }
+        .model-name span { width: 8px; height: 8px; border-radius: 50%; }
+        .model-value { font-size: 2.2rem; font-weight: 800; margin: 5px 0; }
+
+        /* BARRA DE PREÇO */
+        .gauge-container { margin: 30px 0; }
+        .gauge-labels { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--text-gray); font-weight: 700; margin-bottom: 8px; }
+        .gauge-bar {
+            height: 6px;
+            background: linear-gradient(to right, #4ade80, #fbbf24, #ef4444);
+            border-radius: 10px;
+            position: relative;
+        }
+        .gauge-pointer {
+            width: 12px;
+            height: 12px;
+            background: white;
+            border: 2px solid var(--bg-color);
+            border-radius: 50%;
+            position: absolute;
+            top: -3px;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* UPSIDE CARD */
+        .upside-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .upside-title { font-size: 0.7rem; font-weight: 700; color: var(--text-gray); margin-bottom: 10px; }
+        .upside-value { font-size: 2.5rem; font-weight: 800; color: var(--primary-green); }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--primary-green);
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-top: 15px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="terminal-container">
+    <div class="brand">
+        <div class="logo-icon">📈</div>
+        <h2>B3<span>TERMINAL</span></h2>
+    </div>
+
+    <div class="section-title">Parâmetros</div>
+
+    <div class="input-group">
+        <label>Ativo</label>
+        <input type="text" id="ativo" placeholder="Ex: BBAS3" value="BBAS3">
+    </div>
+
+    <div class="row">
+        <div class="input-group">
+            <label>VPA</label>
+            <input type="text" id="vpa" placeholder="0,00">
+        </div>
+        <div class="input-group">
+            <label>LPA</label>
+            <input type="text" id="lpa" placeholder="0,00">
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>Dividendos (Anual)</label>
+        <input type="text" id="dividendo" placeholder="Soma dos últimos 12 meses">
+    </div>
+
+    <div class="input-group">
+        <label>Preço Atual</label>
+        <input type="text" id="preco_atual" placeholder="R$ 0,00">
+    </div>
+
+    <button class="btn-execute" onclick="executarValuation()">Executar Valuation</button>
+
+    <div id="results">
+        <div class="relatorio-header">
+            <h1 id="out-ativo">---</h1>
+            <p>RELATÓRIO CONSOLIDADO</p>
+        </div>
+
+        <div class="model-card">
+            <div class="model-name"><span style="background: var(--primary-green);"></span> GRAHAM (VALOR JUSTO)</div>
+            <div class="model-value" id="out-graham">R$ 0,00</div>
+        </div>
+
+        <div class="model-card">
+            <div class="model-name"><span style="background: var(--accent-blue);"></span> BAZIN (PREÇO TETO)</div>
+            <div class="model-value" id="out-bazin">R$ 0,00</div>
+        </div>
+
+        <div class="gauge-container">
+            <div class="gauge-labels">
+                <span>MUITO BARATA</span>
+                <span>PREÇO JUSTO</span>
+                <span>MUITO CARA</span>
+            </div>
+            <div class="gauge-bar">
+                <div id="pointer" class="gauge-pointer" style="left: 50%;"></div>
+            </div>
+        </div>
+
+        <div class="upside-card">
+            <div class="upside-title">POTENCIAL DE GANHO (UPSIDE)</div>
+            <div class="upside-value" id="out-upside">+0.00%</div>
+            <div class="status-pill">
+                <span id="out-status-icon">↑↑</span>
+                <span id="out-status-text">ANALISANDO</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function fixValue(v) {
+        if(!v) return 0;
+        return parseFloat(v.toString().replace(/\./g, '').replace(',', '.'));
+    }
+
+    function executarValuation() {
+        // Coleta de dados
+        const ativo = document.getElementById('ativo').value.toUpperCase();
+        const vpa = fixValue(document.getElementById('vpa').value);
+        const lpa = fixValue(document.getElementById('lpa').value);
+        const div = fixValue(document.getElementById('dividendo').value);
+        const atual = fixValue(document.getElementById('preco_atual').value);
+
+        if(!vpa || !lpa || !atual) {
+            alert("Preencha VPA, LPA e Preço Atual");
+            return;
+        }
+
+        // Cálculos
+        // 1. Graham
+        const graham = Math.sqrt(22.5 * vpa * lpa);
+        
+        // 2. Bazin (DPA / 0.06)
+        const bazin = div / 0.06;
+
+        // 3. Upside (Baseado em Graham)
+        const upside = ((graham / atual) - 1) * 100;
+
+        // Atualizar UI
+        document.getElementById('out-ativo').innerText = ativo;
+        document.getElementById('out-graham').innerText = graham.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+        document.getElementById('out-bazin').innerText = bazin > 0 ? bazin.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}) : "N/A";
+        
+        const upsideEl = document.getElementById('out-upside');
+        upsideEl.innerText = (upside > 0 ? "+" : "") + upside.toFixed(2) + "%";
+        upsideEl.style.color = upside > 0 ? "#4ade80" : "#ef4444";
+
+        // Lógica da Barra e Status
+        const pointer = document.getElementById('pointer');
+        const statusText = document.getElementById('out-status-text');
+        
+        let position = (atual / graham) * 50; // Simplificação para escala
+        if(position > 100) position = 95;
+        if(position < 0) position = 5;
+        pointer.style.left = position + "%";
+
+        if(upside > 40) {
+            statusText.innerText = "MUITO DESCONTADA";
+        } else if (upside > 10) {
+            statusText.innerText = "OPORTUNIDADE";
+        } else if (upside > -10) {
+            statusText.innerText = "PREÇO JUSTO";
+        } else {
+            statusText.innerText = "CARA / SOBREAVALIADA";
+            document.querySelector('.status-pill').style.color = "#ef4444";
+            document.querySelector('.status-pill').style.background = "rgba(239, 68, 68, 0.1)";
+        }
+
+        document.getElementById('results').style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
